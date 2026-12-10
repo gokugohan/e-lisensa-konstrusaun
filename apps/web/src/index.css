@@ -1,0 +1,132 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * e-Lisensa theme (ADR-0020): "public-works navy + site-safety amber".
+ * Navy (hue 250) = authority and trust of the State; slate neutrals = steel and concrete;
+ * amber = construction-site signage, used only as a thin brand mark (never for text on white).
+ * Every text pair passes WCAG AA (checked: fg/bg 17:1, primary 8.8:1, muted text 6.5:1, status text >= 5:1).
+ * The PDFs (HelpPdf, PdfKit) use the same navy: #17497B.
+ */
+:root {
+  --radius: 0.5rem;
+  --background: oklch(0.985 0.004 247);      /* #F8FAFD */
+  --foreground: oklch(0.21 0.035 262);       /* #0F1828 */
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.21 0.035 262);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.21 0.035 262);
+  --primary: oklch(0.40 0.10 252);           /* public-works navy #17497B */
+  --primary-foreground: oklch(0.985 0.004 247);
+  --secondary: oklch(0.955 0.01 250);
+  --secondary-foreground: oklch(0.30 0.06 255);
+  --muted: oklch(0.955 0.01 250);            /* #EBF1F7 */
+  --muted-foreground: oklch(0.47 0.035 257); /* #4E5C6F */
+  --accent: oklch(0.93 0.03 250);            /* navy tint for hover / active */
+  --accent-foreground: oklch(0.30 0.08 254);
+  --brand: oklch(0.80 0.16 75);              /* site-safety amber #F9AD26 */
+  --brand-foreground: oklch(0.25 0.05 60);
+  --destructive: oklch(0.55 0.21 27);        /* #D01D21 */
+  --warning: oklch(0.78 0.16 75);            /* #F2A618, fills and borders */
+  --warning-strong: oklch(0.50 0.12 60);     /* #934F00, warning text */
+  --success: oklch(0.52 0.13 152);           /* #137D41 */
+  --status-neutral: #7b8798;                 /* 'waiting': no status of its own (charts) */
+  --border: oklch(0.90 0.014 250);
+  --input: oklch(0.86 0.018 250);
+  --ring: oklch(0.55 0.13 250);
+  --chart-1: oklch(0.40 0.10 252);           /* navy */
+  --chart-2: oklch(0.60 0.10 195);           /* teal */
+  --chart-3: oklch(0.78 0.16 75);            /* amber */
+  --chart-4: oklch(0.55 0.03 257);           /* slate */
+  --chart-5: oklch(0.55 0.15 35);            /* brick */
+  /* Sidebar: deep public-works navy, the main brand surface (white text 13:1, muted text 6.8:1). */
+  --sidebar: oklch(0.26 0.06 256);
+  --sidebar-foreground: oklch(0.97 0.01 250);
+  --sidebar-muted: oklch(0.76 0.035 250);
+  --sidebar-accent: oklch(0.33 0.07 255);
+  --sidebar-border: oklch(1 0 0 / 10%);
+}
+
+.dark {
+  --background: oklch(0.17 0.022 258);       /* #091019 */
+  --foreground: oklch(0.965 0.006 250);
+  --card: oklch(0.215 0.025 258);
+  --card-foreground: oklch(0.965 0.006 250);
+  --popover: oklch(0.215 0.025 258);
+  --popover-foreground: oklch(0.965 0.006 250);
+  --primary: oklch(0.74 0.11 245);           /* #6CB2EC */
+  --primary-foreground: oklch(0.19 0.035 258);
+  --secondary: oklch(0.27 0.025 258);
+  --secondary-foreground: oklch(0.965 0.006 250);
+  --muted: oklch(0.27 0.025 258);
+  --muted-foreground: oklch(0.72 0.025 255);
+  --accent: oklch(0.30 0.045 255);
+  --accent-foreground: oklch(0.965 0.006 250);
+  --brand: oklch(0.82 0.16 80);
+  --brand-foreground: oklch(0.22 0.04 60);
+  --destructive: oklch(0.70 0.19 22);
+  --warning: oklch(0.83 0.16 84);
+  --warning-strong: oklch(0.83 0.16 84);
+  --success: oklch(0.74 0.16 152);
+  --status-neutral: #8a96a8;
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 18%);
+  --ring: oklch(0.65 0.12 245);
+  --chart-1: oklch(0.74 0.11 245);
+  --chart-2: oklch(0.72 0.10 195);
+  --chart-3: oklch(0.82 0.16 80);
+  --chart-4: oklch(0.70 0.03 257);
+  --chart-5: oklch(0.68 0.15 35);
+  --sidebar: oklch(0.20 0.025 258);
+  --sidebar-foreground: oklch(0.965 0.006 250);
+  --sidebar-muted: oklch(0.72 0.025 255);
+  --sidebar-accent: oklch(0.27 0.035 257);
+  --sidebar-border: oklch(1 0 0 / 8%);
+}
+
+@theme inline {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-warning: var(--warning);
+  --color-warning-strong: var(--warning-strong);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-success: var(--success);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  body { @apply bg-background text-foreground antialiased; }
+}

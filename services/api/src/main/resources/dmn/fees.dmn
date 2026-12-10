@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/"
+             id="feesDefinitions" name="e-Lisensa fees (ILLUSTRATIVE)" namespace="http://elisensa.tl/dmn">
+  <!--
+    ILLUSTRATIVE fee table. DL 9/2022 art. 29 leaves the fee schedule to a separate Government diploma that is not
+    yet approved (project rule 5): replace these rows with the official table; do not change Java.
+    Hit policy COLLECT: each row is one fee item. amount = max(minimum, fixed + perM2 * gross area).
+    The 5% guarantee (art. 24) is set by the law itself and computed in FeeService.
+    (Comment sits inside the root: a comment before it breaks Flowable's StAX parser.)
+  -->
+  <decision id="fees" name="Licence fees (illustrative)">
+    <decisionTable id="feesTable" hitPolicy="COLLECT">
+      <input id="in_regime" label="Regime"><inputExpression id="ie_regime" typeRef="string"><text>regime</text></inputExpression></input>
+      <input id="in_use" label="Building use"><inputExpression id="ie_use" typeRef="string"><text>buildingUse</text></inputExpression></input>
+      <output id="out_item" label="Fee item" name="item" typeRef="string"/>
+      <output id="out_fixed" label="Fixed (US$)" name="fixed" typeRef="number"/>
+      <output id="out_perm2" label="Per m2 (US$)" name="perM2" typeRef="number"/>
+      <output id="out_min" label="Minimum (US$)" name="minimum" typeRef="number"/>
+
+      <!-- appraisal of the application -->
+      <rule id="f1">
+        <inputEntry id="f1_1"><text><![CDATA[== "SIMPLIFIED"]]></text></inputEntry><inputEntry id="f1_2"><text>-</text></inputEntry>
+        <outputEntry id="f1_o1"><text>"appraisal"</text></outputEntry><outputEntry id="f1_o2"><text>10</text></outputEntry>
+        <outputEntry id="f1_o3"><text>0</text></outputEntry><outputEntry id="f1_o4"><text>0</text></outputEntry>
+      </rule>
+      <rule id="f2">
+        <inputEntry id="f2_1"><text><![CDATA[== "FULL"]]></text></inputEntry><inputEntry id="f2_2"><text>-</text></inputEntry>
+        <outputEntry id="f2_o1"><text>"appraisal"</text></outputEntry><outputEntry id="f2_o2"><text>25</text></outputEntry>
+        <outputEntry id="f2_o3"><text>0</text></outputEntry><outputEntry id="f2_o4"><text>0</text></outputEntry>
+      </rule>
+      <!-- licence fee by gross area and use; public works pay none -->
+      <rule id="f3">
+        <inputEntry id="f3_1"><text>-</text></inputEntry><inputEntry id="f3_2"><text><![CDATA[== "residential"]]></text></inputEntry>
+        <outputEntry id="f3_o1"><text>"licence"</text></outputEntry><outputEntry id="f3_o2"><text>0</text></outputEntry>
+        <outputEntry id="f3_o3"><text>1.5</text></outputEntry><outputEntry id="f3_o4"><text>20</text></outputEntry>
+      </rule>
+      <rule id="f4">
+        <inputEntry id="f4_1"><text>-</text></inputEntry><inputEntry id="f4_2"><text><![CDATA[!= "residential" && buildingUse != "public"]]></text></inputEntry>
+        <outputEntry id="f4_o1"><text>"licence"</text></outputEntry><outputEntry id="f4_o2"><text>0</text></outputEntry>
+        <outputEntry id="f4_o3"><text>3</text></outputEntry><outputEntry id="f4_o4"><text>20</text></outputEntry>
+      </rule>
+      <!-- final inspection (art. 38) -->
+      <rule id="f5">
+        <inputEntry id="f5_1"><text><![CDATA[== "SIMPLIFIED"]]></text></inputEntry><inputEntry id="f5_2"><text>-</text></inputEntry>
+        <outputEntry id="f5_o1"><text>"inspection"</text></outputEntry><outputEntry id="f5_o2"><text>15</text></outputEntry>
+        <outputEntry id="f5_o3"><text>0</text></outputEntry><outputEntry id="f5_o4"><text>0</text></outputEntry>
+      </rule>
+      <rule id="f6">
+        <inputEntry id="f6_1"><text><![CDATA[== "FULL"]]></text></inputEntry><inputEntry id="f6_2"><text>-</text></inputEntry>
+        <outputEntry id="f6_o1"><text>"inspection"</text></outputEntry><outputEntry id="f6_o2"><text>40</text></outputEntry>
+        <outputEntry id="f6_o3"><text>0</text></outputEntry><outputEntry id="f6_o4"><text>0</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+</definitions>

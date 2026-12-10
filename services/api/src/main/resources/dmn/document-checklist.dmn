@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/"
+             id="checklistDefinitions" name="e-Lisensa document checklist" namespace="http://elisensa.tl/dmn">
+  <!--
+    Required documents, DL 9/2022 arts. 10(2), 11, 12, 17, 21(3), 24 (R8). Hit policy COLLECT: every matching row
+    adds one document. Stage 1 = application, 2 = technical designs, 3 = fees and guarantee.
+    Edit this table, not Java, when the rules change; official forms are still pending (confirm with MOP).
+    (Comment sits inside the root: a comment before it breaks Flowable's StAX parser.)
+  -->
+  <decision id="documentChecklist" name="Required documents">
+    <decisionTable id="checklistTable" hitPolicy="COLLECT">
+      <input id="in_regime" label="regime"><inputExpression id="ie_regime" typeRef="string"><text>regime</text></inputExpression></input>
+      <input id="in_workType" label="workType"><inputExpression id="ie_workType" typeRef="string"><text>workType</text></inputExpression></input>
+      <input id="in_envRisk" label="envRisk"><inputExpression id="ie_envRisk" typeRef="boolean"><text>envRisk</text></inputExpression></input>
+      <input id="in_ownerIsApplicant" label="ownerIsApplicant"><inputExpression id="ie_ownerIsApplicant" typeRef="boolean"><text>ownerIsApplicant</text></inputExpression></input>
+      <input id="in_landTitled" label="landTitled"><inputExpression id="ie_landTitled" typeRef="boolean"><text>landTitled</text></inputExpression></input>
+      <input id="in_costUsd" label="costUsd"><inputExpression id="ie_costUsd" typeRef="number"><text>costUsd</text></inputExpression></input>
+      <output id="out_kind" label="Document" name="kind" typeRef="string"/>
+      <output id="out_stage" label="Stage" name="stage" typeRef="number"/>
+      <!-- art. 10(2): proof of rights to the land - title -->
+      <rule id="d1">
+        <inputEntry id="d1_1"><text>-</text></inputEntry>
+        <inputEntry id="d1_2"><text>-</text></inputEntry>
+        <inputEntry id="d1_3"><text>-</text></inputEntry>
+        <inputEntry id="d1_4"><text>-</text></inputEntry>
+        <inputEntry id="d1_5"><text><![CDATA[== true]]></text></inputEntry>
+        <inputEntry id="d1_6"><text>-</text></inputEntry>
+        <outputEntry id="d1_o1"><text>"landCert"</text></outputEntry>
+        <outputEntry id="d1_o2"><text>1</text></outputEntry>
+      </rule>
+      <!-- art. 10(2), art. 57, Law 13/2017: cadastral survey declaration + possession -->
+      <rule id="d2">
+        <inputEntry id="d2_1"><text>-</text></inputEntry>
+        <inputEntry id="d2_2"><text>-</text></inputEntry>
+        <inputEntry id="d2_3"><text>-</text></inputEntry>
+        <inputEntry id="d2_4"><text>-</text></inputEntry>
+        <inputEntry id="d2_5"><text><![CDATA[== false]]></text></inputEntry>
+        <inputEntry id="d2_6"><text>-</text></inputEntry>
+        <outputEntry id="d2_o1"><text>"landSurvey"</text></outputEntry>
+        <outputEntry id="d2_o2"><text>1</text></outputEntry>
+      </rule>
+      <!-- art. 10(2): official cadastral plan -->
+      <rule id="d3">
+        <inputEntry id="d3_1"><text>-</text></inputEntry>
+        <inputEntry id="d3_2"><text>-</text></inputEntry>
+        <inputEntry id="d3_3"><text>-</text></inputEntry>
+        <inputEntry id="d3_4"><text>-</text></inputEntry>
+        <inputEntry id="d3_5"><text>-</text></inputEntry>
+        <inputEntry id="d3_6"><text>-</text></inputEntry>
+        <outputEntry id="d3_o1"><text>"cadastralPlan"</text></outputEntry>
+        <outputEntry id="d3_o2"><text>1</text></outputEntry>
+      </rule>
+      <!-- art. 10(2): applicant's identity document -->
+      <rule id="d4">
+        <inputEntry id="d4_1"><text>-</text></inputEntry>
+        <inputEntry id="d4_2"><text>-</text></inputEntry>
+        <inputEntry id="d4_3"><text>-</text></inputEntry>
+        <inputEntry id="d4_4"><text>-</text></inputEntry>
+        <inputEntry id="d4_5"><text>-</text></inputEntry>
+        <inputEntry id="d4_6"><text>-</text></inputEntry>
+        <outputEntry id="d4_o1"><text>"idCard"</text></outputEntry>
+        <outputEntry id="d4_o2"><text>1</text></outputEntry>
+      </rule>
+      <!-- art. 10(2): owner's authorisation when the applicant is not the owner -->
+      <rule id="d5">
+        <inputEntry id="d5_1"><text>-</text></inputEntry>
+        <inputEntry id="d5_2"><text>-</text></inputEntry>
+        <inputEntry id="d5_3"><text>-</text></inputEntry>
+        <inputEntry id="d5_4"><text><![CDATA[== false]]></text></inputEntry>
+        <inputEntry id="d5_5"><text>-</text></inputEntry>
+        <inputEntry id="d5_6"><text>-</text></inputEntry>
+        <outputEntry id="d5_o1"><text>"ownerAuth"</text></outputEntry>
+        <outputEntry id="d5_o2"><text>1</text></outputEntry>
+      </rule>
+      <!-- art. 10(2): preliminary drawings -->
+      <rule id="d6">
+        <inputEntry id="d6_1"><text>-</text></inputEntry>
+        <inputEntry id="d6_2"><text>-</text></inputEntry>
+        <inputEntry id="d6_3"><text>-</text></inputEntry>
+        <inputEntry id="d6_4"><text>-</text></inputEntry>
+        <inputEntry id="d6_5"><text>-</text></inputEntry>
+        <inputEntry id="d6_6"><text>-</text></inputEntry>
+        <outputEntry id="d6_o1"><text>"prelimDrawings"</text></outputEntry>
+        <outputEntry id="d6_o2"><text>1</text></outputEntry>
+      </rule>
+      <!-- art. 10(2): design statement -->
+      <rule id="d7">
+        <inputEntry id="d7_1"><text>-</text></inputEntry>
+        <inputEntry id="d7_2"><text>-</text></inputEntry>
+        <inputEntry id="d7_3"><text>-</text></inputEntry>
+        <inputEntry id="d7_4"><text>-</text></inputEntry>
+        <inputEntry id="d7_5"><text>-</text></inputEntry>
+        <inputEntry id="d7_6"><text>-</text></inputEntry>
+        <outputEntry id="d7_o1"><text>"description"</text></outputEntry>
+        <outputEntry id="d7_o2"><text>1</text></outputEntry>
+      </rule>
+      <!-- art. 10(2): cost estimate -->
+      <rule id="d8">
+        <inputEntry id="d8_1"><text>-</text></inputEntry>
+        <inputEntry id="d8_2"><text>-</text></inputEntry>
+        <inputEntry id="d8_3"><text>-</text></inputEntry>
+        <inputEntry id="d8_4"><text>-</text></inputEntry>
+        <inputEntry id="d8_5"><text>-</text></inputEntry>
+        <inputEntry id="d8_6"><text>-</text></inputEntry>
+        <outputEntry id="d8_o1"><text>"costEstimate"</text></outputEntry>
+        <outputEntry id="d8_o2"><text>1</text></outputEntry>
+      </rule>
+      <!-- art. 12: designer's declaration of responsibility -->
+      <rule id="d9">
+        <inputEntry id="d9_1"><text>-</text></inputEntry>
+        <inputEntry id="d9_2"><text>-</text></inputEntry>
+        <inputEntry id="d9_3"><text>-</text></inputEntry>
+        <inputEntry id="d9_4"><text>-</text></inputEntry>
+        <inputEntry id="d9_5"><text>-</text></inputEntry>
+        <inputEntry id="d9_6"><text>-</text></inputEntry>
+        <outputEntry id="d9_o1"><text>"designerDeclaration"</text></outputEntry>
+        <outputEntry id="d9_o2"><text>1</text></outputEntry>
+      </rule>
+      <!-- demolition plan -->
+      <rule id="d10">
+        <inputEntry id="d10_1"><text>-</text></inputEntry>
+        <inputEntry id="d10_2"><text><![CDATA[== "demolition"]]></text></inputEntry>
+        <inputEntry id="d10_3"><text>-</text></inputEntry>
+        <inputEntry id="d10_4"><text>-</text></inputEntry>
+        <inputEntry id="d10_5"><text>-</text></inputEntry>
+        <inputEntry id="d10_6"><text>-</text></inputEntry>
+        <outputEntry id="d10_o1"><text>"demolitionPlan"</text></outputEntry>
+        <outputEntry id="d10_o2"><text>1</text></outputEntry>
+      </rule>
+      <!-- DL 5/2011: ANLA environmental licence (or application) when there is environmental impact -->
+      <rule id="d11">
+        <inputEntry id="d11_1"><text>-</text></inputEntry>
+        <inputEntry id="d11_2"><text>-</text></inputEntry>
+        <inputEntry id="d11_3"><text><![CDATA[== true]]></text></inputEntry>
+        <inputEntry id="d11_4"><text>-</text></inputEntry>
+        <inputEntry id="d11_5"><text>-</text></inputEntry>
+        <inputEntry id="d11_6"><text>-</text></inputEntry>
+        <outputEntry id="d11_o1"><text>"envLicence"</text></outputEntry>
+        <outputEntry id="d11_o2"><text>1</text></outputEntry>
+      </rule>
+      <!-- art. 11: simplified regime, one stage - simple structural note -->
+      <rule id="d12">
+        <inputEntry id="d12_1"><text><![CDATA[== "SIMPLIFIED"]]></text></inputEntry>
+        <inputEntry id="d12_2"><text>-</text></inputEntry>
+        <inputEntry id="d12_3"><text>-</text></inputEntry>
+        <inputEntry id="d12_4"><text>-</text></inputEntry>
+        <inputEntry id="d12_5"><text>-</text></inputEntry>
+        <inputEntry id="d12_6"><text>-</text></inputEntry>
+        <outputEntry id="d12_o1"><text>"structureSimple"</text></outputEntry>
+        <outputEntry id="d12_o2"><text>1</text></outputEntry>
+      </rule>
+      <!-- art. 11 / art. 26(6): simplified regime - technical director's declaration -->
+      <rule id="d13">
+        <inputEntry id="d13_1"><text><![CDATA[== "SIMPLIFIED"]]></text></inputEntry>
+        <inputEntry id="d13_2"><text>-</text></inputEntry>
+        <inputEntry id="d13_3"><text>-</text></inputEntry>
+        <inputEntry id="d13_4"><text>-</text></inputEntry>
+        <inputEntry id="d13_5"><text>-</text></inputEntry>
+        <inputEntry id="d13_6"><text>-</text></inputEntry>
+        <outputEntry id="d13_o1"><text>"directorDeclaration"</text></outputEntry>
+        <outputEntry id="d13_o2"><text>1</text></outputEntry>
+      </rule>
+      <!-- art. 17: technical designs - architecture -->
+      <rule id="d14">
+        <inputEntry id="d14_1"><text><![CDATA[== "FULL"]]></text></inputEntry>
+        <inputEntry id="d14_2"><text>-</text></inputEntry>
+        <inputEntry id="d14_3"><text>-</text></inputEntry>
+        <inputEntry id="d14_4"><text>-</text></inputEntry>
+        <inputEntry id="d14_5"><text>-</text></inputEntry>
+        <inputEntry id="d14_6"><text>-</text></inputEntry>
+        <outputEntry id="d14_o1"><text>"architecture"</text></outputEntry>
+        <outputEntry id="d14_o2"><text>2</text></outputEntry>
+      </rule>
+      <!-- art. 17: structure -->
+      <rule id="d15">
+        <inputEntry id="d15_1"><text><![CDATA[== "FULL"]]></text></inputEntry>
+        <inputEntry id="d15_2"><text>-</text></inputEntry>
+        <inputEntry id="d15_3"><text>-</text></inputEntry>
+        <inputEntry id="d15_4"><text>-</text></inputEntry>
+        <inputEntry id="d15_5"><text>-</text></inputEntry>
+        <inputEntry id="d15_6"><text>-</text></inputEntry>
+        <outputEntry id="d15_o1"><text>"structure"</text></outputEntry>
+        <outputEntry id="d15_o2"><text>2</text></outputEntry>
+      </rule>
+      <!-- art. 17: water supply -->
+      <rule id="d16">
+        <inputEntry id="d16_1"><text><![CDATA[== "FULL"]]></text></inputEntry>
+        <inputEntry id="d16_2"><text>-</text></inputEntry>
+        <inputEntry id="d16_3"><text>-</text></inputEntry>
+        <inputEntry id="d16_4"><text>-</text></inputEntry>
+        <inputEntry id="d16_5"><text>-</text></inputEntry>
+        <inputEntry id="d16_6"><text>-</text></inputEntry>
+        <outputEntry id="d16_o1"><text>"water"</text></outputEntry>
+        <outputEntry id="d16_o2"><text>2</text></outputEntry>
+      </rule>
+      <!-- art. 17: sewage -->
+      <rule id="d17">
+        <inputEntry id="d17_1"><text><![CDATA[== "FULL"]]></text></inputEntry>
+        <inputEntry id="d17_2"><text>-</text></inputEntry>
+        <inputEntry id="d17_3"><text>-</text></inputEntry>
+        <inputEntry id="d17_4"><text>-</text></inputEntry>
+        <inputEntry id="d17_5"><text>-</text></inputEntry>
+        <inputEntry id="d17_6"><text>-</text></inputEntry>
+        <outputEntry id="d17_o1"><text>"sewage"</text></outputEntry>
+        <outputEntry id="d17_o2"><text>2</text></outputEntry>
+      </rule>
+      <!-- art. 17: electrical -->
+      <rule id="d18">
+        <inputEntry id="d18_1"><text><![CDATA[== "FULL"]]></text></inputEntry>
+        <inputEntry id="d18_2"><text>-</text></inputEntry>
+        <inputEntry id="d18_3"><text>-</text></inputEntry>
+        <inputEntry id="d18_4"><text>-</text></inputEntry>
+        <inputEntry id="d18_5"><text>-</text></inputEntry>
+        <inputEntry id="d18_6"><text>-</text></inputEntry>
+        <outputEntry id="d18_o1"><text>"electrical"</text></outputEntry>
+        <outputEntry id="d18_o2"><text>2</text></outputEntry>
+      </rule>
+      <!-- art. 17: fire safety -->
+      <rule id="d19">
+        <inputEntry id="d19_1"><text><![CDATA[== "FULL"]]></text></inputEntry>
+        <inputEntry id="d19_2"><text>-</text></inputEntry>
+        <inputEntry id="d19_3"><text>-</text></inputEntry>
+        <inputEntry id="d19_4"><text>-</text></inputEntry>
+        <inputEntry id="d19_5"><text>-</text></inputEntry>
+        <inputEntry id="d19_6"><text>-</text></inputEntry>
+        <outputEntry id="d19_o1"><text>"fire"</text></outputEntry>
+        <outputEntry id="d19_o2"><text>2</text></outputEntry>
+      </rule>
+      <!-- art. 17: site plan -->
+      <rule id="d20">
+        <inputEntry id="d20_1"><text><![CDATA[== "FULL"]]></text></inputEntry>
+        <inputEntry id="d20_2"><text>-</text></inputEntry>
+        <inputEntry id="d20_3"><text>-</text></inputEntry>
+        <inputEntry id="d20_4"><text>-</text></inputEntry>
+        <inputEntry id="d20_5"><text>-</text></inputEntry>
+        <inputEntry id="d20_6"><text>-</text></inputEntry>
+        <outputEntry id="d20_o1"><text>"site"</text></outputEntry>
+        <outputEntry id="d20_o2"><text>2</text></outputEntry>
+      </rule>
+      <!-- art. 17, art. 26(6): technical director's declaration -->
+      <rule id="d21">
+        <inputEntry id="d21_1"><text><![CDATA[== "FULL"]]></text></inputEntry>
+        <inputEntry id="d21_2"><text>-</text></inputEntry>
+        <inputEntry id="d21_3"><text>-</text></inputEntry>
+        <inputEntry id="d21_4"><text>-</text></inputEntry>
+        <inputEntry id="d21_5"><text>-</text></inputEntry>
+        <inputEntry id="d21_6"><text>-</text></inputEntry>
+        <outputEntry id="d21_o1"><text>"directorDeclaration"</text></outputEntry>
+        <outputEntry id="d21_o2"><text>2</text></outputEntry>
+      </rule>
+      <!-- arts. 21(3), 24: proof that the fees were paid (bank or Treasury receipt) -->
+      <rule id="d22">
+        <inputEntry id="d22_1"><text>-</text></inputEntry>
+        <inputEntry id="d22_2"><text>-</text></inputEntry>
+        <inputEntry id="d22_3"><text>-</text></inputEntry>
+        <inputEntry id="d22_4"><text>-</text></inputEntry>
+        <inputEntry id="d22_5"><text>-</text></inputEntry>
+        <inputEntry id="d22_6"><text>-</text></inputEntry>
+        <outputEntry id="d22_o1"><text>"paymentReceipt"</text></outputEntry>
+        <outputEntry id="d22_o2"><text>3</text></outputEntry>
+      </rule>
+      <!-- art. 24: bank guarantee of 5% of the cost when the works cost more than US$100,000 -->
+      <rule id="d23">
+        <inputEntry id="d23_1"><text>-</text></inputEntry>
+        <inputEntry id="d23_2"><text>-</text></inputEntry>
+        <inputEntry id="d23_3"><text>-</text></inputEntry>
+        <inputEntry id="d23_4"><text>-</text></inputEntry>
+        <inputEntry id="d23_5"><text>-</text></inputEntry>
+        <inputEntry id="d23_6"><text><![CDATA[> 100000]]></text></inputEntry>
+        <outputEntry id="d23_o1"><text>"bankGuarantee"</text></outputEntry>
+        <outputEntry id="d23_o2"><text>3</text></outputEntry>
+      </rule>
+      <!-- art. 38: as-built drawings -->
+      <rule id="d24">
+        <inputEntry id="d24_1"><text>-</text></inputEntry>
+        <inputEntry id="d24_2"><text>-</text></inputEntry>
+        <inputEntry id="d24_3"><text>-</text></inputEntry>
+        <inputEntry id="d24_4"><text>-</text></inputEntry>
+        <inputEntry id="d24_5"><text>-</text></inputEntry>
+        <inputEntry id="d24_6"><text>-</text></inputEntry>
+        <outputEntry id="d24_o1"><text>"asBuilt"</text></outputEntry>
+        <outputEntry id="d24_o2"><text>4</text></outputEntry>
+      </rule>
+      <!-- arts. 28, 38: site logbook (scanned) -->
+      <rule id="d25">
+        <inputEntry id="d25_1"><text>-</text></inputEntry>
+        <inputEntry id="d25_2"><text>-</text></inputEntry>
+        <inputEntry id="d25_3"><text>-</text></inputEntry>
+        <inputEntry id="d25_4"><text>-</text></inputEntry>
+        <inputEntry id="d25_5"><text>-</text></inputEntry>
+        <inputEntry id="d25_6"><text>-</text></inputEntry>
+        <outputEntry id="d25_o1"><text>"siteLogbook"</text></outputEntry>
+        <outputEntry id="d25_o2"><text>4</text></outputEntry>
+      </rule>
+      <!-- art. 38: technical director's final declaration -->
+      <rule id="d26">
+        <inputEntry id="d26_1"><text>-</text></inputEntry>
+        <inputEntry id="d26_2"><text>-</text></inputEntry>
+        <inputEntry id="d26_3"><text>-</text></inputEntry>
+        <inputEntry id="d26_4"><text>-</text></inputEntry>
+        <inputEntry id="d26_5"><text>-</text></inputEntry>
+        <inputEntry id="d26_6"><text>-</text></inputEntry>
+        <outputEntry id="d26_o1"><text>"finalDeclaration"</text></outputEntry>
+        <outputEntry id="d26_o2"><text>4</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+</definitions>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/CMMN/20151109/MODEL"
+             xmlns:flowable="http://flowable.org/cmmn"
+             targetNamespace="http://elisensa.tl/cmmn">
+  <!--
+    Enforcement case, Law 1/2025 (owner's choice: CMMN, ADR 0018). Stop order (art. 4) -> the head of service confirms
+    within 7 working days or the order lapses (art. 5(3), timer) -> the measure is decided within 3 months (art. 7:
+    legalise, correct, demolish) -> follow-up and close. Fines (DL 9/2022 art. 46) can be issued at any time from the
+    case screens; they are not steps here. EnforcementService enforces who may act and when.
+  -->
+  <case id="enforcement" name="Enforcement (Law 1/2025)">
+    <casePlanModel id="enforcementPlan" name="Enforcement" flowable:autoComplete="true">
+
+      <planItem id="piConfirm" definitionRef="confirmStopOrder">
+        <exitCriterion id="exitConfirmOnTimer" sentryRef="sentryTimerFired"/>
+      </planItem>
+      <planItem id="piConfirmTimer" definitionRef="confirmTimer"/>
+      <planItem id="piLapse" definitionRef="lapseStopOrder">
+        <entryCriterion id="entryLapse" sentryRef="sentryTimerFired"/>
+      </planItem>
+      <planItem id="piDecide" definitionRef="decideMeasure">
+        <entryCriterion id="entryDecide" sentryRef="sentryConfirmed"/>
+      </planItem>
+      <planItem id="piClose" definitionRef="closeCase">
+        <entryCriterion id="entryClose" sentryRef="sentryDecided"/>
+      </planItem>
+
+      <sentry id="sentryTimerFired">
+        <planItemOnPart id="onTimer" sourceRef="piConfirmTimer"><standardEvent>occur</standardEvent></planItemOnPart>
+      </sentry>
+      <sentry id="sentryConfirmed">
+        <planItemOnPart id="onConfirmed" sourceRef="piConfirm"><standardEvent>complete</standardEvent></planItemOnPart>
+        <!-- art. 5(5): a refusal to confirm completes the task too, but ends the case -->
+        <ifPart id="ifConfirmed"><condition><![CDATA[${confirmed}]]></condition></ifPart>
+      </sentry>
+      <sentry id="sentryDecided">
+        <planItemOnPart id="onDecided" sourceRef="piDecide"><standardEvent>complete</standardEvent></planItemOnPart>
+      </sentry>
+
+      <humanTask id="confirmStopOrder" name="Head of service confirms the stop order (art. 5.3)"
+                 flowable:candidateGroups="head-of-service"/>
+      <timerEventListener id="confirmTimer" name="7 working days without confirmation (art. 5.3)">
+        <timerExpression><![CDATA[${confirmDue}]]></timerExpression>
+      </timerEventListener>
+      <task id="lapseStopOrder" name="Stop order lapses (art. 5.3)" flowable:type="java"
+            flowable:expression="${enforcementService.onLapsed(caseId)}"/>
+      <humanTask id="decideMeasure" name="Decide: legalise, correct or demolish (art. 7)"/>
+      <humanTask id="closeCase" name="Measure carried out; close the case" flowable:candidateGroups="mop-technician"/>
+    </casePlanModel>
+  </case>
+</definitions>

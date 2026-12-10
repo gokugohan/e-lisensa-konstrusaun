@@ -1,0 +1,9 @@
+{
+  "identities": [
+    {
+      "name": "elisensa-dev",
+      "credentials": [{ "accessKey": "elisensa", "secretKey": "elisensa-dev-only" }],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}

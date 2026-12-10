@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/"
+             id="eligibilityDefinitions" name="e-Lisensa eligibility" namespace="http://elisensa.tl/dmn">
+  <!--
+    Eligibility under DL 9/2022, arts. 4, 6, 7 and 11. Hit policy FIRST: rules are checked top to bottom.
+    The simplified-regime thresholds (art. 11) are written in the law; its detailed regulation is still pending.
+    Review this table with MOP lawyers; edit it, not Java, when the rules change.
+    (Comment sits inside the root: a comment before it breaks Flowable's StAX parser.)
+  -->
+  <decision id="eligibility" name="Construction licence eligibility">
+    <decisionTable id="eligibilityTable" hitPolicy="FIRST">
+      <input id="in_workType" label="Work type">
+        <inputExpression id="ie_workType" typeRef="string"><text>workType</text></inputExpression>
+      </input>
+      <input id="in_riskZone" label="Plot in risk area or public space">
+        <inputExpression id="ie_riskZone" typeRef="boolean"><text>riskZone</text></inputExpression>
+      </input>
+      <input id="in_public" label="State body">
+        <inputExpression id="ie_public" typeRef="boolean"><text>publicEntity</text></inputExpression>
+      </input>
+      <input id="in_urban" label="Urban area">
+        <inputExpression id="ie_urban" typeRef="boolean"><text>urban</text></inputExpression>
+      </input>
+      <input id="in_trad" label="Traditional single-family home">
+        <inputExpression id="ie_trad" typeRef="boolean"><text>traditionalSingleFamily</text></inputExpression>
+      </input>
+      <input id="in_cost" label="Cost (US$)">
+        <inputExpression id="ie_cost" typeRef="number"><text>costUsd</text></inputExpression>
+      </input>
+      <input id="in_infra" label="Outside infrastructure">
+        <inputExpression id="ie_infra" typeRef="boolean"><text>externalInfra</text></inputExpression>
+      </input>
+      <input id="in_floors" label="Storeys">
+        <inputExpression id="ie_floors" typeRef="number"><text>floors</text></inputExpression>
+      </input>
+      <input id="in_env" label="Environmental impact or risk">
+        <inputExpression id="ie_env" typeRef="boolean"><text>envRisk</text></inputExpression>
+      </input>
+      <input id="in_area" label="Floor area (m2)">
+        <inputExpression id="ie_area" typeRef="number"><text>areaM2</text></inputExpression>
+      </input>
+      <output id="out_outcome" label="Outcome" name="outcome" typeRef="string"/>
+      <output id="out_reason" label="Reason key" name="reasonKey" typeRef="string"/>
+
+      <!-- art. 6: minor works -->
+      <rule id="r1">
+        <inputEntry id="r1_1"><text><![CDATA[== "maintenance"]]></text></inputEntry>
+        <inputEntry id="r1_2"><text>-</text></inputEntry><inputEntry id="r1_3"><text>-</text></inputEntry>
+        <inputEntry id="r1_4"><text>-</text></inputEntry><inputEntry id="r1_5"><text>-</text></inputEntry>
+        <inputEntry id="r1_6"><text>-</text></inputEntry><inputEntry id="r1_7"><text>-</text></inputEntry>
+        <inputEntry id="r1_8"><text>-</text></inputEntry><inputEntry id="r1_9"><text>-</text></inputEntry>
+        <inputEntry id="r1_10"><text>-</text></inputEntry>
+        <outputEntry id="r1_o1"><text>"EXEMPT"</text></outputEntry>
+        <outputEntry id="r1_o2"><text>"why.minor"</text></outputEntry>
+      </rule>
+      <rule id="r2">
+        <inputEntry id="r2_1"><text><![CDATA[== "interior"]]></text></inputEntry>
+        <inputEntry id="r2_2"><text>-</text></inputEntry><inputEntry id="r2_3"><text>-</text></inputEntry>
+        <inputEntry id="r2_4"><text>-</text></inputEntry><inputEntry id="r2_5"><text>-</text></inputEntry>
+        <inputEntry id="r2_6"><text>-</text></inputEntry><inputEntry id="r2_7"><text>-</text></inputEntry>
+        <inputEntry id="r2_8"><text>-</text></inputEntry><inputEntry id="r2_9"><text>-</text></inputEntry>
+        <inputEntry id="r2_10"><text>-</text></inputEntry>
+        <outputEntry id="r2_o1"><text>"EXEMPT"</text></outputEntry>
+        <outputEntry id="r2_o2"><text>"why.minor"</text></outputEntry>
+      </rule>
+      <!-- art. 4(3) + municipal plans: no building in risk areas or public space (demolition still allowed) -->
+      <rule id="r3">
+        <inputEntry id="r3_1"><text><![CDATA[!= "demolition"]]></text></inputEntry>
+        <inputEntry id="r3_2"><text>== true</text></inputEntry>
+        <inputEntry id="r3_3"><text>-</text></inputEntry><inputEntry id="r3_4"><text>-</text></inputEntry>
+        <inputEntry id="r3_5"><text>-</text></inputEntry><inputEntry id="r3_6"><text>-</text></inputEntry>
+        <inputEntry id="r3_7"><text>-</text></inputEntry><inputEntry id="r3_8"><text>-</text></inputEntry>
+        <inputEntry id="r3_9"><text>-</text></inputEntry><inputEntry id="r3_10"><text>-</text></inputEntry>
+        <outputEntry id="r3_o1"><text>"NOT_ALLOWED"</text></outputEntry>
+        <outputEntry id="r3_o2"><text>"why.riskZone"</text></outputEntry>
+      </rule>
+      <!-- art. 7: public works need a prior opinion, not a licence -->
+      <rule id="r4">
+        <inputEntry id="r4_1"><text>-</text></inputEntry><inputEntry id="r4_2"><text>-</text></inputEntry>
+        <inputEntry id="r4_3"><text>== true</text></inputEntry>
+        <inputEntry id="r4_4"><text>-</text></inputEntry><inputEntry id="r4_5"><text>-</text></inputEntry>
+        <inputEntry id="r4_6"><text>-</text></inputEntry><inputEntry id="r4_7"><text>-</text></inputEntry>
+        <inputEntry id="r4_8"><text>-</text></inputEntry><inputEntry id="r4_9"><text>-</text></inputEntry>
+        <inputEntry id="r4_10"><text>-</text></inputEntry>
+        <outputEntry id="r4_o1"><text>"PUBLIC_OPINION"</text></outputEntry>
+        <outputEntry id="r4_o2"><text>"why.public"</text></outputEntry>
+      </rule>
+      <!-- art. 6: traditional single-family home outside urban areas -->
+      <rule id="r5">
+        <inputEntry id="r5_1"><text><![CDATA[== "new"]]></text></inputEntry>
+        <inputEntry id="r5_2"><text>-</text></inputEntry><inputEntry id="r5_3"><text>-</text></inputEntry>
+        <inputEntry id="r5_4"><text>== false</text></inputEntry>
+        <inputEntry id="r5_5"><text>== true</text></inputEntry>
+        <inputEntry id="r5_6"><text>-</text></inputEntry><inputEntry id="r5_7"><text>-</text></inputEntry>
+        <inputEntry id="r5_8"><text>-</text></inputEntry><inputEntry id="r5_9"><text>-</text></inputEntry>
+        <inputEntry id="r5_10"><text>-</text></inputEntry>
+        <outputEntry id="r5_o1"><text>"EXEMPT"</text></outputEntry>
+        <outputEntry id="r5_o2"><text>"why.traditional"</text></outputEntry>
+      </rule>
+      <!-- art. 11: simplified regime, all conditions at once -->
+      <rule id="r6">
+        <inputEntry id="r6_1"><text>-</text></inputEntry><inputEntry id="r6_2"><text>-</text></inputEntry>
+        <inputEntry id="r6_3"><text>-</text></inputEntry><inputEntry id="r6_4"><text>-</text></inputEntry>
+        <inputEntry id="r6_5"><text>-</text></inputEntry>
+        <inputEntry id="r6_6"><text><![CDATA[< 25000]]></text></inputEntry>
+        <inputEntry id="r6_7"><text>== false</text></inputEntry>
+        <inputEntry id="r6_8"><text><![CDATA[<= 1]]></text></inputEntry>
+        <inputEntry id="r6_9"><text>== false</text></inputEntry>
+        <inputEntry id="r6_10"><text><![CDATA[<= 100]]></text></inputEntry>
+        <outputEntry id="r6_o1"><text>"SIMPLIFIED"</text></outputEntry>
+        <outputEntry id="r6_o2"><text>"why.simplified"</text></outputEntry>
+      </rule>
+      <!-- art. 4: everything else needs the full two-stage licence -->
+      <rule id="r7">
+        <inputEntry id="r7_1"><text>-</text></inputEntry><inputEntry id="r7_2"><text>-</text></inputEntry>
+        <inputEntry id="r7_3"><text>-</text></inputEntry><inputEntry id="r7_4"><text>-</text></inputEntry>
+        <inputEntry id="r7_5"><text>-</text></inputEntry><inputEntry id="r7_6"><text>-</text></inputEntry>
+        <inputEntry id="r7_7"><text>-</text></inputEntry><inputEntry id="r7_8"><text>-</text></inputEntry>
+        <inputEntry id="r7_9"><text>-</text></inputEntry><inputEntry id="r7_10"><text>-</text></inputEntry>
+        <outputEntry id="r7_o1"><text>"FULL"</text></outputEntry>
+        <outputEntry id="r7_o2"><text>"why.full"</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+</definitions>

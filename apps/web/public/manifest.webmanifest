@@ -1,0 +1,14 @@
+{
+  "name": "e-Lisensa Konstrusaun",
+  "short_name": "e-Lisensa",
+  "description": "Site visits for MOP inspectors",
+  "start_url": "/inspector",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F8FAFD",
+  "theme_color": "#17497B",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

@@ -1,0 +1,62 @@
+# Local development services. Start: docker compose -f infra/docker-compose.yml up -d
+# Dev-only passwords: never reuse them in any shared environment. Every port is published to this machine only.
+services:
+  db:
+    image: postgis/postgis:16-3.4-alpine@sha256:681931a625df344215e9b8998bf34daf146b6a395ceacee4439eb9c85869239f
+    environment:
+      POSTGRES_DB: elisensa
+      POSTGRES_USER: elisensa
+      POSTGRES_PASSWORD: elisensa-dev-only
+    ports: ["127.0.0.1:${DB_PORT:-5433}:5432"]
+    volumes: [db-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U elisensa"]
+      interval: 5s
+      retries: 10
+    # Optional: day-to-day development uses the Postgres installed on the machine
+    # (infra/local-postgres-setup.sql). Start this one only with --profile docker-db.
+    profiles: ["docker-db"]
+
+  # Sprint 1: identity (OIDC). Start: docker compose -f infra/docker-compose.yml --profile auth up -d
+  # Realm "elisensa" is imported on first start. Demo users (password "dev-only"): ana.applicant,
+  # bruno.applicant, tina.technician. Dev only: plain HTTP, fixed secrets.
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0@sha256:09a381c715ab0b111835b70f2905955274843a219c6f27efb348e4d9f4086858
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin-dev-only
+    ports: ["127.0.0.1:8180:8080"]
+    volumes: ["./keycloak/elisensa-realm.json:/opt/keycloak/data/import/elisensa-realm.json:ro"]
+    profiles: ["auth"]
+
+  # Sprint 4: document storage (S3 API). Start: docker compose -f infra/docker-compose.yml --profile files up -d
+  # SeaweedFS (Apache-2.0) since 7 Dec 2026: MinIO's public images can no longer be pulled (ADR 0036).
+  # Not 3.97: it keeps answering "no such bucket" if the bucket was asked for before its creation (DocumentsIT).
+  # NEVER public: only the S3 port is published, to this machine only, and it needs the key in seaweedfs/s3.json.
+  # The master, volume and filer ports have no login, so they listen on the container's own loopback.
+  files:
+    image: chrislusf/seaweedfs:4.56@sha256:01e431db4f26c46be5c9a038e52931e7a067066b4d1fa3cbf08f720481f8466d
+    command: >-
+      server -dir=/data -ip=127.0.0.1 -ip.bind=127.0.0.1 -volume.max=0 -master.volumeSizeLimitMB=1024
+      -s3 -s3.ip.bind=0.0.0.0 -s3.port=8333 -s3.config=/etc/seaweedfs/s3.json
+    ports: ["127.0.0.1:${S3_PORT:-9000}:8333"]
+    volumes:
+      - files-data:/data
+      - ./seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro
+    profiles: ["files"]
+
+  # Virus scanning of every upload (clamd on 3310). First start downloads the virus database (~200 MB,
+  # kept in a volume) and takes 1-2 minutes; needs ~1.5 GB RAM. Image:
+  # clamav-debian built 2026-07-13, pinned by digest below (19 Nov 2026).
+  clamav:
+    image: clamav/clamav-debian@sha256:a73435b0fa51886e9e6dd1881656023ba9dce756e055f23981270badbb8ca3d7
+    pull_policy: missing
+    ports: ["127.0.0.1:${CLAMAV_PORT:-3310}:3310"]
+    volumes: [clamav-db:/var/lib/clamav]
+    profiles: ["files"]
+
+volumes:
+  db-data:
+  files-data:
+  clamav-db:

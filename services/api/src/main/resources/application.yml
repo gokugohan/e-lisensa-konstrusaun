@@ -1,0 +1,131 @@
+spring:
+  application:
+    name: elisensa-api
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/elisensa}
+    username: ${DB_USER:elisensa}
+    password: ${DB_PASSWORD:elisensa-dev-only}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate   # Flyway owns the schema; never "update"
+  flyway:
+    locations: classpath:db/migration
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 21MB
+  security:
+    oauth2:
+      client:
+        registration:
+          keycloak:
+            client-id: elisensa-web
+            client-secret: ${KEYCLOAK_CLIENT_SECRET:elisensa-dev-only-secret}
+            scope: openid,profile
+            authorization-grant-type: authorization_code
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+        # Endpoints written out (no issuer-uri) so the API starts, and tests run, without Keycloak up.
+        provider:
+          keycloak:
+            authorization-uri: ${KEYCLOAK_URL:http://localhost:8180}/realms/elisensa/protocol/openid-connect/auth
+            token-uri: ${KEYCLOAK_URL:http://localhost:8180}/realms/elisensa/protocol/openid-connect/token
+            jwk-set-uri: ${KEYCLOAK_URL:http://localhost:8180}/realms/elisensa/protocol/openid-connect/certs
+            user-info-uri: ${KEYCLOAK_URL:http://localhost:8180}/realms/elisensa/protocol/openid-connect/userinfo
+            user-name-attribute: sub
+
+elisensa:
+  # The issuer every ID token must carry (the realm's public URL, as the browser reaches Keycloak).
+  oidc:
+    issuer: ${KEYCLOAK_ISSUER:http://localhost:8180/realms/elisensa}
+  web-origin: ${WEB_ORIGIN:http://localhost:5173}
+  # Keycloak admin API for user management (ADR 0028): the API's own service account, limited to user management.
+  keycloak:
+    url: ${KEYCLOAK_URL:http://localhost:8180}
+    realm: elisensa
+    admin-client-id: elisensa-admin-api
+    admin-client-secret: ${KEYCLOAK_ADMIN_CLIENT_SECRET:elisensa-admin-dev-only}
+  # Base of the public licence check link printed in the QR code (art. 26 document, R11).
+  public-url: ${PUBLIC_URL:http://localhost:5173}
+  # The 14 municipalities (incl. Ataúro, 2022), as the first part of the cadastral number. ILLUSTRATIVE codes until
+  # the land and property directorate confirms them (ADR 0030); only aggregate counts are published.
+  municipality-codes: AIL,AIN,ATA,BAU,BOB,COV,DIL,ERM,LAU,LIQ,MNT,MNF,OEC,VIQ
+  files:
+    s3:
+      endpoint: ${S3_ENDPOINT:http://localhost:9000}
+      access-key: ${S3_ACCESS_KEY:elisensa}
+      secret-key: ${S3_SECRET_KEY:elisensa-dev-only}
+      bucket: ${S3_BUCKET:elisensa-documents}
+    clamav:
+      host: ${CLAMAV_HOST:localhost}
+      port: ${CLAMAV_PORT:3310}
+      timeout-ms: 30000
+    max-bytes: 20971520   # 20 MB per file
+  # Document types and the stage they belong to: 1 = with the application (DL 9/2022 arts. 10(2), 12),
+  # 2 = technical designs (art. 17), 3 = fees and guarantee (arts. 21(3), 24), 4 = final inspection (art. 38). Configuration, not code (ADR 0008); to confirm with MOP (official forms pending).
+  documents:
+    kinds:
+      landCert: 1
+      landSurvey: 1
+      cadastralPlan: 1
+      idCard: 1
+      ownerAuth: 1
+      prelimDrawings: 1
+      description: 1
+      costEstimate: 1
+      designerDeclaration: 1
+      demolitionPlan: 1
+      envLicence: 1
+      structureSimple: 1
+      architecture: 2
+      structure: 2
+      water: 2
+      sewage: 2
+      electrical: 2
+      fire: 2
+      site: 2
+      directorDeclaration: 2
+      paymentReceipt: 3      # arts. 21(3), 24
+      bankGuarantee: 3       # art. 24
+      asBuilt: 4             # art. 38: as-built drawings (telas finais)
+      siteLogbook: 4         # arts. 28, 38: the paper site logbook, scanned (owner's choice: no online logbook yet)
+      finalDeclaration: 4    # art. 38: technical director's declaration that the works follow the licence
+    # What a consulted body (art. 15) may see: the works, never identity or ownership papers (rule 6).
+    shared-with-bodies: [cadastralPlan, prelimDrawings, description, demolitionPlan, envLicence, structureSimple,
+                         architecture, structure, water, sewage, electrical, fire, site]
+  # Inspector app (Sprint 10): the site-visit checklist. ILLUSTRATIVE until MOP gives its inspection form (rule 5).
+  inspector:
+    checklist: asApproved,siteNotice,logbook,licenceOnSite,safety,worksStopped
+  # The extension maximum (art. 16(1)) and the works period (art. 25) moved to the legal settings (rule_set, ADR 0016).
+
+flowable:
+  database-schema-update: true
+  async-executor-activate: true   # runs BPMN timers (legal deadlines)
+  cmmn:
+    async-executor-activate: true # runs CMMN timers (enforcement: 7-working-day lapse, Law 1/2025 art. 5(3))
+  check-process-definitions: true
+
+server:
+  # Never echo exception messages or stack traces to clients (ADR 0034); API errors are translation keys (ApiErrors).
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-exception: false
+  # Session cookie (ADR 0033): never readable by scripts, not sent on cross-site requests (the Keycloak redirect back is
+  # a top-level navigation, which Lax allows). Production sets secure: true behind HTTPS (SESSION_COOKIE_SECURE).
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        same-site: lax
+        secure: ${SESSION_COOKIE_SECURE:false}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health   # nothing else public; see code assessment (H2/actuator findings)
+
+logging:
+  level:
+    root: INFO

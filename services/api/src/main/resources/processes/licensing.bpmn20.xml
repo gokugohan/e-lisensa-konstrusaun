@@ -1,0 +1,351 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Licensing procedure, DL 9/2022, from submission to the use licence (Sprint 6). Started as the Sprint 0 slice: submission → completeness check (art. 13(2)) with the
+  correction loop that pauses the MOP clock (art. 13(3)) → consultations. Later sprints add consultations
+  (art. 15), the preliminary decision (art. 13(4)), technical designs (art. 16), the licence decision
+  (arts. 20–22, tacit refusal), fees and issue (arts. 24–26), works (art. 30) and final inspection (arts. 38–43).
+  Open this file in bpmn.io or Flowable Design to review it with MOP lawyers.
+-->
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:flowable="http://flowable.org/bpmn"
+             targetNamespace="http://elisensa.tl/bpmn">
+
+  <!-- Art. 30: an MOP technician declares the licence lapsed (WorksService.declareLapse). -->
+  <message id="lapseDeclared" name="lapseDeclared"/>
+
+  <process id="licensing" name="Construction licence (DL 9/2022)" isExecutable="true">
+
+    <startEvent id="start" name="Application submitted"/>
+    <sequenceFlow id="f1" sourceRef="start" targetRef="markSubmitted"/>
+
+    <serviceTask id="markSubmitted" name="Register submission; start 30-day completeness clock (art. 13.2)"
+                 flowable:expression="${licensing.onSubmitted(execution)}"/>
+    <sequenceFlow id="f2" sourceRef="markSubmitted" targetRef="completenessCheck"/>
+
+    <userTask id="completenessCheck" name="Check application is complete (art. 13.2)"
+              flowable:candidateGroups="mop-technician"/>
+
+    <!-- Legal deadline reached: alert, but keep the task open (non-interrupting). -->
+    <boundaryEvent id="completenessDue" attachedToRef="completenessCheck" cancelActivity="false">
+      <timerEventDefinition>
+        <timeDate>${licensing.clockDue(execution)}</timeDate>
+      </timerEventDefinition>
+    </boundaryEvent>
+    <sequenceFlow id="f3" sourceRef="completenessDue" targetRef="flagOverdue"/>
+    <serviceTask id="flagOverdue" name="Record overdue completeness check"
+                 flowable:expression="${licensing.onOverdue(execution)}"/>
+    <sequenceFlow id="f4" sourceRef="flagOverdue" targetRef="overdueRecorded"/>
+    <endEvent id="overdueRecorded"/>
+
+    <sequenceFlow id="f5" sourceRef="completenessCheck" targetRef="completeGateway"/>
+    <exclusiveGateway id="completeGateway" name="Complete?"/>
+
+    <sequenceFlow id="f6" sourceRef="completeGateway" targetRef="requestCorrections">
+      <conditionExpression xsi:type="tFormalExpression">${completenessOutcome == 'CORRECTIONS'}</conditionExpression>
+    </sequenceFlow>
+    <serviceTask id="requestCorrections" name="Ask applicant for corrections; pause MOP clock (art. 13.3)"
+                 flowable:expression="${licensing.onCorrectionsRequested(execution)}"/>
+    <sequenceFlow id="f7" sourceRef="requestCorrections" targetRef="applicantCorrections"/>
+    <userTask id="applicantCorrections" name="Applicant sends corrections (up to 30 working days)"
+              flowable:assignee="${applicantSub}"/>
+    <sequenceFlow id="f8" sourceRef="applicantCorrections" targetRef="resumeClock"/>
+    <serviceTask id="resumeClock" name="Resume MOP clock"
+                 flowable:expression="${licensing.onCorrectionsSubmitted(execution)}"/>
+    <sequenceFlow id="f9" sourceRef="resumeClock" targetRef="completenessCheck"/>
+
+    <sequenceFlow id="f10" sourceRef="completeGateway" targetRef="directGateway">
+      <conditionExpression xsi:type="tFormalExpression">${completenessOutcome == 'COMPLETE'}</conditionExpression>
+    </sequenceFlow>
+
+    <!-- Q1 (legal settings), art. 11: a simplified case may go straight to the licence decision. -->
+    <exclusiveGateway id="directGateway" name="Straight to the licence decision?"/>
+    <sequenceFlow id="d1" sourceRef="directGateway" targetRef="markCompleteDirect">
+      <conditionExpression xsi:type="tFormalExpression">${direct}</conditionExpression>
+    </sequenceFlow>
+    <serviceTask id="markCompleteDirect" name="Complete; straight to the licence decision (art. 11)"
+                 flowable:expression="${licensing.onCompleteDirect(execution)}"/>
+    <sequenceFlow id="d2" sourceRef="markCompleteDirect" targetRef="licenceDecisionStage"/>
+    <sequenceFlow id="d3" sourceRef="directGateway" targetRef="markComplete">
+      <conditionExpression xsi:type="tFormalExpression">${!direct}</conditionExpression>
+    </sequenceFlow>
+    <serviceTask id="markComplete" name="Application complete; start 90-day preliminary decision clock (art. 13.4)"
+                 flowable:expression="${licensing.onComplete(execution)}"/>
+    <sequenceFlow id="f11" sourceRef="markComplete" targetRef="preliminaryDecision"/>
+
+    <!-- Art. 15: MOP consults the external bodies while this task is open (see ConsultationService); each
+         body has its own 30-day clock beside the case clock. Art. 13(4): MOP decides within 90 days. -->
+    <userTask id="preliminaryDecision" name="Decide on the preliminary design (art. 13.4), after external opinions (art. 15)"
+              flowable:candidateGroups="mop-technician"/>
+
+    <boundaryEvent id="prelimDue" attachedToRef="preliminaryDecision" cancelActivity="false">
+      <timerEventDefinition>
+        <timeDate>${licensing.clockDue(execution)}</timeDate>
+      </timerEventDefinition>
+    </boundaryEvent>
+    <sequenceFlow id="f12" sourceRef="prelimDue" targetRef="flagPrelimOverdue"/>
+    <serviceTask id="flagPrelimOverdue" name="Record overdue preliminary decision"
+                 flowable:expression="${licensing.onOverdue(execution)}"/>
+    <sequenceFlow id="f13" sourceRef="flagPrelimOverdue" targetRef="prelimOverdueRecorded"/>
+    <endEvent id="prelimOverdueRecorded"/>
+
+    <sequenceFlow id="f14" sourceRef="preliminaryDecision" targetRef="prelimGateway"/>
+    <exclusiveGateway id="prelimGateway" name="Approved?"/>
+    <sequenceFlow id="f15" sourceRef="prelimGateway" targetRef="approvePrelim">
+      <conditionExpression xsi:type="tFormalExpression">${prelimOutcome == 'APPROVE'}</conditionExpression>
+    </sequenceFlow>
+    <serviceTask id="approvePrelim" name="Preliminary design approved; start 6-month technical designs clock (art. 16.1)"
+                 flowable:expression="${licensing.onPrelimApproved(execution)}"/>
+    <sequenceFlow id="f16" sourceRef="approvePrelim" targetRef="technicalDesigns"/>
+
+    <!-- Art. 16(1): the applicant sends the technical designs within 6 months (extendable once; the
+         extension moves this timer, see LicenceStageService). Late: flagged, nothing more assumed. -->
+    <userTask id="technicalDesigns" name="Applicant sends technical designs (art. 16.1)"
+              flowable:assignee="${applicantSub}"/>
+    <!-- Q6 (legal settings), art. 16(1): at the deadline the waiting step ends and the case's settings decide:
+         FLAG = recorded late, the applicant can still send; LAPSE = the application lapses; ARCHIVE = last notice, then
+         archived. -->
+    <boundaryEvent id="techDesignsDue" attachedToRef="technicalDesigns" cancelActivity="true">
+      <timerEventDefinition>
+        <timeDate>${licensing.clockDue(execution)}</timeDate>
+      </timerEventDefinition>
+    </boundaryEvent>
+    <sequenceFlow id="f19" sourceRef="techDesignsDue" targetRef="lateDesignsGateway"/>
+    <exclusiveGateway id="lateDesignsGateway" name="Late designs: what do the settings say?"/>
+    <sequenceFlow id="l1" sourceRef="lateDesignsGateway" targetRef="flagTechOverdue">
+      <conditionExpression xsi:type="tFormalExpression">${licensing.lateDesignsRule(execution) == 'FLAG'}</conditionExpression>
+    </sequenceFlow>
+    <serviceTask id="flagTechOverdue" name="Record late technical designs"
+                 flowable:expression="${licensing.onOverdue(execution)}"/>
+    <sequenceFlow id="f20" sourceRef="flagTechOverdue" targetRef="technicalDesignsLate"/>
+    <userTask id="technicalDesignsLate" name="Applicant sends the late technical designs" flowable:assignee="${applicantSub}"/>
+    <sequenceFlow id="l2" sourceRef="technicalDesignsLate" targetRef="markTechSubmitted"/>
+
+    <sequenceFlow id="l3" sourceRef="lateDesignsGateway" targetRef="designsLapse">
+      <conditionExpression xsi:type="tFormalExpression">${licensing.lateDesignsRule(execution) == 'LAPSE'}</conditionExpression>
+    </sequenceFlow>
+    <serviceTask id="designsLapse" name="Application lapses: no technical designs (art. 16.1)"
+                 flowable:expression="${licensing.onDesignsLapsed(execution)}"/>
+    <sequenceFlow id="l4" sourceRef="designsLapse" targetRef="designsLapsed"/>
+    <endEvent id="designsLapsed" name="Lapsed"/>
+
+    <sequenceFlow id="l5" sourceRef="lateDesignsGateway" targetRef="archiveNotice">
+      <conditionExpression xsi:type="tFormalExpression">${licensing.lateDesignsRule(execution) == 'ARCHIVE'}</conditionExpression>
+    </sequenceFlow>
+    <serviceTask id="archiveNotice" name="Last notice before archiving (art. 16.1)"
+                 flowable:expression="${licensing.onArchiveNotice(execution)}"/>
+    <sequenceFlow id="l6" sourceRef="archiveNotice" targetRef="technicalDesignsLast"/>
+    <userTask id="technicalDesignsLast" name="Applicant sends the technical designs after the last notice"
+              flowable:assignee="${applicantSub}"/>
+    <boundaryEvent id="lastNoticeDue" attachedToRef="technicalDesignsLast" cancelActivity="true">
+      <timerEventDefinition>
+        <timeDate>${licensing.clockDue(execution)}</timeDate>
+      </timerEventDefinition>
+    </boundaryEvent>
+    <sequenceFlow id="l7" sourceRef="lastNoticeDue" targetRef="archive"/>
+    <serviceTask id="archive" name="Archived: no technical designs after the last notice"
+                 flowable:expression="${licensing.onArchived(execution)}"/>
+    <sequenceFlow id="l8" sourceRef="archive" targetRef="archived"/>
+    <endEvent id="archived" name="Archived"/>
+    <sequenceFlow id="l9" sourceRef="technicalDesignsLast" targetRef="markTechSubmitted"/>
+
+    <sequenceFlow id="f21" sourceRef="technicalDesigns" targetRef="markTechSubmitted"/>
+    <serviceTask id="markTechSubmitted" name="Technical designs received; start 120-day licence clock (art. 22.6)"
+                 flowable:expression="${licensing.onTechSubmitted(execution)}"/>
+    <sequenceFlow id="f22" sourceRef="markTechSubmitted" targetRef="licenceDecisionStage"/>
+
+    <!-- Art. 20 and 22(6)-(7): technician proposes, Director-General decides; no decision in 120 working days
+         is a tacit refusal (interrupting timer). -->
+    <subProcess id="licenceDecisionStage" name="Licence decision (arts. 20-22)">
+      <startEvent id="stageStart"/>
+      <sequenceFlow id="s1" sourceRef="stageStart" targetRef="technicalReview"/>
+      <userTask id="technicalReview" name="Technician reviews technical designs and proposes (art. 20)"
+                flowable:candidateGroups="mop-technician"/>
+      <sequenceFlow id="s2" sourceRef="technicalReview" targetRef="licenceDecision"/>
+      <userTask id="licenceDecision" name="Director-General decides on the licence (art. 20)"
+                flowable:candidateGroups="director-general"/>
+      <sequenceFlow id="s3" sourceRef="licenceDecision" targetRef="stageEnd"/>
+      <endEvent id="stageEnd"/>
+    </subProcess>
+
+    <boundaryEvent id="tacitRefusalDue" attachedToRef="licenceDecisionStage" cancelActivity="true">
+      <timerEventDefinition>
+        <timeDate>${licensing.clockDue(execution)}</timeDate>
+      </timerEventDefinition>
+    </boundaryEvent>
+    <sequenceFlow id="f23" sourceRef="tacitRefusalDue" targetRef="tacitRefusal"/>
+    <serviceTask id="tacitRefusal" name="No decision in 120 working days: tacit refusal (art. 22.6-7)"
+                 flowable:expression="${licensing.onTacitRefusal(execution)}"/>
+    <sequenceFlow id="f24" sourceRef="tacitRefusal" targetRef="tacitlyRefused"/>
+    <endEvent id="tacitlyRefused" name="Tacitly refused"/>
+
+    <sequenceFlow id="f25" sourceRef="licenceDecisionStage" targetRef="licenceGateway"/>
+    <exclusiveGateway id="licenceGateway" name="Licence approved?"/>
+    <sequenceFlow id="f26" sourceRef="licenceGateway" targetRef="approveLicence">
+      <conditionExpression xsi:type="tFormalExpression">${licenceOutcome == 'APPROVE'}</conditionExpression>
+    </sequenceFlow>
+    <serviceTask id="approveLicence" name="Licence approved; 1 year to collect it and pay fees (art. 21.3)"
+                 flowable:expression="${licensing.onLicenceApproved(execution)}"/>
+    <sequenceFlow id="f27" sourceRef="approveLicence" targetRef="payFees"/>
+
+    <!-- Arts. 21(3), 24: the applicant pays at the bank or Treasury and uploads the receipt (and the 5% guarantee when
+         the works cost more than US$100,000), then declares payment (FeeService). Art. 30: not collected within one
+         year of approval, the licence lapses (interrupting timer on the 12-month clock). -->
+    <userTask id="payFees" name="Applicant pays fees and guarantee (arts. 21.3, 24)" flowable:assignee="${applicantSub}"/>
+    <boundaryEvent id="collectDue" attachedToRef="payFees" cancelActivity="true">
+      <timerEventDefinition>
+        <timeDate>${licensing.clockDue(execution)}</timeDate>
+      </timerEventDefinition>
+    </boundaryEvent>
+    <sequenceFlow id="f30" sourceRef="collectDue" targetRef="lapse"/>
+    <serviceTask id="lapse" name="Licence lapses: not collected within one year (art. 30)"
+                 flowable:expression="${licensing.onLapsed(execution)}"/>
+    <sequenceFlow id="f31" sourceRef="lapse" targetRef="lapsed"/>
+    <endEvent id="lapsed" name="Lapsed"/>
+
+    <sequenceFlow id="f32" sourceRef="payFees" targetRef="confirmPayment"/>
+    <userTask id="confirmPayment" name="MOP checks the receipt" flowable:candidateGroups="mop-technician"/>
+    <sequenceFlow id="f33" sourceRef="confirmPayment" targetRef="paymentGateway"/>
+    <exclusiveGateway id="paymentGateway" name="Payment confirmed?"/>
+    <sequenceFlow id="f34" sourceRef="paymentGateway" targetRef="payFees">
+      <conditionExpression xsi:type="tFormalExpression">${!paymentOk}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="f35" sourceRef="paymentGateway" targetRef="markPaid">
+      <conditionExpression xsi:type="tFormalExpression">${paymentOk}</conditionExpression>
+    </sequenceFlow>
+    <serviceTask id="markPaid" name="Payment confirmed; start 20-day issue clock (art. 26)"
+                 flowable:expression="${licensing.onPaymentConfirmed(execution)}"/>
+    <sequenceFlow id="f36" sourceRef="markPaid" targetRef="issueLicence"/>
+
+    <userTask id="issueLicence" name="MOP issues the licence document (art. 26)" flowable:candidateGroups="mop-technician"/>
+    <boundaryEvent id="issueDue" attachedToRef="issueLicence" cancelActivity="false">
+      <timerEventDefinition>
+        <timeDate>${licensing.clockDue(execution)}</timeDate>
+      </timerEventDefinition>
+    </boundaryEvent>
+    <sequenceFlow id="f37" sourceRef="issueDue" targetRef="flagIssueOverdue"/>
+    <serviceTask id="flagIssueOverdue" name="Record late licence issue" flowable:expression="${licensing.onOverdue(execution)}"/>
+    <sequenceFlow id="f38" sourceRef="flagIssueOverdue" targetRef="issueOverdueRecorded"/>
+    <endEvent id="issueOverdueRecorded"/>
+
+    <sequenceFlow id="f39" sourceRef="issueLicence" targetRef="markIssued"/>
+    <serviceTask id="markIssued" name="Licence issued with its number; 90 days to start works (arts. 26, 30)"
+                 flowable:expression="${licensing.onLicenceIssued(execution)}"/>
+    <sequenceFlow id="f40" sourceRef="markIssued" targetRef="worksStage"/>
+
+    <!-- Works (arts. 25, 28, 30) and final inspection (arts. 38-39). Late start or a stop over 30 days is flagged on the
+         clocks; owner's choice (19 Nov 2026): an MOP technician declares the lapse with reasons (message below). -->
+    <subProcess id="worksStage" name="Works and final inspection (arts. 25-39)">
+      <startEvent id="worksStart"/>
+      <sequenceFlow id="w1" sourceRef="worksStart" targetRef="startWorks"/>
+
+      <userTask id="startWorks" name="Holder starts the works within 90 working days (art. 30)"
+                flowable:assignee="${applicantSub}"/>
+      <boundaryEvent id="startDue" attachedToRef="startWorks" cancelActivity="false">
+        <timerEventDefinition>
+          <timeDate>${licensing.clockDue(execution)}</timeDate>
+        </timerEventDefinition>
+      </boundaryEvent>
+      <sequenceFlow id="w2" sourceRef="startDue" targetRef="flagStartOverdue"/>
+      <serviceTask id="flagStartOverdue" name="Record late start (ground for lapse, art. 30)"
+                   flowable:expression="${licensing.onOverdue(execution)}"/>
+      <sequenceFlow id="w3" sourceRef="flagStartOverdue" targetRef="startOverdueRecorded"/>
+      <endEvent id="startOverdueRecorded"/>
+
+      <sequenceFlow id="w4" sourceRef="startWorks" targetRef="markWorksStarted"/>
+      <serviceTask id="markWorksStarted" name="Works started; works period of the licence runs (arts. 25, 30)"
+                   flowable:expression="${licensing.onWorksStarted(execution)}"/>
+      <sequenceFlow id="w5" sourceRef="markWorksStarted" targetRef="requestInspection"/>
+
+      <!-- Stops and resumes are recorded beside this task (WorksService); they do not move the process. -->
+      <userTask id="requestInspection" name="Holder finishes the works and asks for the final inspection (art. 38)"
+                flowable:assignee="${applicantSub}"/>
+      <boundaryEvent id="worksPeriodDue" attachedToRef="requestInspection" cancelActivity="false">
+        <timerEventDefinition>
+          <timeDate>${licensing.clockDue(execution)}</timeDate>
+        </timerEventDefinition>
+      </boundaryEvent>
+      <sequenceFlow id="w6" sourceRef="worksPeriodDue" targetRef="flagWorksOverdue"/>
+      <serviceTask id="flagWorksOverdue" name="Record works period over (art. 25)"
+                   flowable:expression="${licensing.onOverdue(execution)}"/>
+      <sequenceFlow id="w7" sourceRef="flagWorksOverdue" targetRef="worksOverdueRecorded"/>
+      <endEvent id="worksOverdueRecorded"/>
+
+      <sequenceFlow id="w8" sourceRef="requestInspection" targetRef="markInspectionRequested"/>
+      <serviceTask id="markInspectionRequested" name="Inspection asked for; 30-day MOP clock (art. 38)"
+                   flowable:expression="${licensing.onInspectionRequested(execution)}"/>
+      <sequenceFlow id="w9" sourceRef="markInspectionRequested" targetRef="recordInspection"/>
+
+      <!-- The technician schedules the date (15 working days' notice to the committee) and then records the result. -->
+      <userTask id="recordInspection" name="MOP inspects the works and records the result (arts. 38-39)"
+                flowable:candidateGroups="mop-technician"/>
+      <boundaryEvent id="inspectionDue" attachedToRef="recordInspection" cancelActivity="false">
+        <timerEventDefinition>
+          <timeDate>${licensing.clockDue(execution)}</timeDate>
+        </timerEventDefinition>
+      </boundaryEvent>
+      <sequenceFlow id="w10" sourceRef="inspectionDue" targetRef="flagInspectionOverdue"/>
+      <serviceTask id="flagInspectionOverdue" name="Record late inspection"
+                   flowable:expression="${licensing.onOverdue(execution)}"/>
+      <sequenceFlow id="w11" sourceRef="flagInspectionOverdue" targetRef="inspectionOverdueRecorded"/>
+      <endEvent id="inspectionOverdueRecorded"/>
+
+      <sequenceFlow id="w12" sourceRef="recordInspection" targetRef="inspectionGateway"/>
+      <exclusiveGateway id="inspectionGateway" name="Works conform?"/>
+      <sequenceFlow id="w13" sourceRef="inspectionGateway" targetRef="markInspectionCorrections">
+        <conditionExpression xsi:type="tFormalExpression">${inspectionOutcome == 'CORRECTIONS'}</conditionExpression>
+      </sequenceFlow>
+      <serviceTask id="markInspectionCorrections" name="Corrections needed; works continue (art. 39)"
+                   flowable:expression="${licensing.onInspectionCorrections(execution)}"/>
+      <sequenceFlow id="w14" sourceRef="markInspectionCorrections" targetRef="requestInspection"/>
+      <sequenceFlow id="w15" sourceRef="inspectionGateway" targetRef="worksEnd">
+        <conditionExpression xsi:type="tFormalExpression">${inspectionOutcome == 'APPROVED'}</conditionExpression>
+      </sequenceFlow>
+      <endEvent id="worksEnd"/>
+    </subProcess>
+
+    <boundaryEvent id="lapseByMop" attachedToRef="worksStage" cancelActivity="true">
+      <messageEventDefinition messageRef="lapseDeclared"/>
+    </boundaryEvent>
+    <sequenceFlow id="f41" sourceRef="lapseByMop" targetRef="declareLapse"/>
+    <serviceTask id="declareLapse" name="Licence lapsed, declared by MOP with reasons (art. 30)"
+                 flowable:expression="${licensing.onLapseDeclared(execution)}"/>
+    <sequenceFlow id="f42" sourceRef="declareLapse" targetRef="lapsedByMop"/>
+    <endEvent id="lapsedByMop" name="Lapsed"/>
+
+    <sequenceFlow id="f43" sourceRef="worksStage" targetRef="markInspectionApproved"/>
+    <serviceTask id="markInspectionApproved" name="Works approved; 30 days to issue the use licence (arts. 39, 43)"
+                 flowable:expression="${licensing.onInspectionApproved(execution)}"/>
+    <sequenceFlow id="f44" sourceRef="markInspectionApproved" targetRef="issueUseLicence"/>
+    <userTask id="issueUseLicence" name="MOP issues the use licence (art. 43)" flowable:candidateGroups="mop-technician"/>
+    <boundaryEvent id="useLicenceDue" attachedToRef="issueUseLicence" cancelActivity="false">
+      <timerEventDefinition>
+        <timeDate>${licensing.clockDue(execution)}</timeDate>
+      </timerEventDefinition>
+    </boundaryEvent>
+    <sequenceFlow id="f45" sourceRef="useLicenceDue" targetRef="flagUseLicenceOverdue"/>
+    <serviceTask id="flagUseLicenceOverdue" name="Record late use licence" flowable:expression="${licensing.onOverdue(execution)}"/>
+    <sequenceFlow id="f46" sourceRef="flagUseLicenceOverdue" targetRef="useLicenceOverdueRecorded"/>
+    <endEvent id="useLicenceOverdueRecorded"/>
+    <sequenceFlow id="f47" sourceRef="issueUseLicence" targetRef="markUseLicenceIssued"/>
+    <serviceTask id="markUseLicenceIssued" name="Use licence issued with its number (art. 43)"
+                 flowable:expression="${licensing.onUseLicenceIssued(execution)}"/>
+    <sequenceFlow id="f48" sourceRef="markUseLicenceIssued" targetRef="completed"/>
+    <endEvent id="completed" name="Use licence issued"/>
+    <sequenceFlow id="f28" sourceRef="licenceGateway" targetRef="refuseLicence">
+      <conditionExpression xsi:type="tFormalExpression">${licenceOutcome == 'REFUSE'}</conditionExpression>
+    </sequenceFlow>
+    <serviceTask id="refuseLicence" name="Licence refused, with reasons (art. 20)"
+                 flowable:expression="${licensing.onLicenceRefused(execution)}"/>
+    <sequenceFlow id="f29" sourceRef="refuseLicence" targetRef="licenceRefused"/>
+    <endEvent id="licenceRefused" name="Refused"/>
+
+    <sequenceFlow id="f17" sourceRef="prelimGateway" targetRef="refusePrelim">
+      <conditionExpression xsi:type="tFormalExpression">${prelimOutcome == 'REFUSE'}</conditionExpression>
+    </sequenceFlow>
+    <serviceTask id="refusePrelim" name="Preliminary design refused, with reasons"
+                 flowable:expression="${licensing.onPrelimRefused(execution)}"/>
+    <sequenceFlow id="f18" sourceRef="refusePrelim" targetRef="prelimRefused"/>
+    <endEvent id="prelimRefused" name="Refused"/>
+  </process>
+</definitions>

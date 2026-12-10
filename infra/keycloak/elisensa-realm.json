@@ -1,0 +1,306 @@
+{
+  "realm": "elisensa",
+  "enabled": true,
+  "displayName": "e-Lisensa Konstrusaun",
+  "loginTheme": "keycloak",
+  "internationalizationEnabled": true,
+  "supportedLocales": [
+    "tet",
+    "pt",
+    "en"
+  ],
+  "defaultLocale": "tet",
+  "registrationAllowed": false,
+  "bruteForceProtected": true,
+  "sslRequired": "none",
+  "roles": {
+    "realm": [
+      {
+        "name": "applicant",
+        "description": "Citizen or company submitting a construction licence application"
+      },
+      {
+        "name": "mop-technician",
+        "description": "MOP technician: completeness check, consultations, inspections"
+      },
+      {
+        "name": "director-general",
+        "description": "MOP director-general: final decisions (art. 22)"
+      },
+      {
+        "name": "body-anla",
+        "description": "External body: environment, ANLA (art. 15)"
+      },
+      {
+        "name": "body-fire",
+        "description": "External body: fire service (art. 15)"
+      },
+      {
+        "name": "body-edtl",
+        "description": "External body: electricity, EDTL (art. 15)"
+      },
+      {
+        "name": "body-btl",
+        "description": "External body: water, BTL (art. 15)"
+      },
+      {
+        "name": "body-civil-protection",
+        "description": "External body: Civil Protection (art. 15)"
+      },
+      {
+        "name": "legal-admin",
+        "description": "Changes the legal settings (ADR 0016); no access to applications"
+      },
+      {
+        "name": "head-of-service",
+        "description": "Confirms stop orders within 7 days (Law 1/2025 art. 5(3))"
+      },
+      {
+        "name": "system-admin",
+        "description": "System administrator: users and roles, holiday calendar, audit log, status (ADR 0028); no access to cases"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "elisensa-web",
+      "name": "e-Lisensa API (backend-for-frontend)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "elisensa-dev-only-secret",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "http://localhost:8080/login/oauth2/code/keycloak",
+        "http://localhost:5173/login/oauth2/code/keycloak"
+      ],
+      "webOrigins": [
+        "http://localhost:5173"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:5173/*"
+      },
+      "protocolMappers": [
+        {
+          "name": "realm roles in id token",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "claim.name": "roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "elisensa-admin-api",
+      "name": "e-Lisensa API: user administration (service account, ADR 0028)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "elisensa-admin-dev-only",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": true
+    }
+  ],
+  "users": [
+    {
+      "username": "ana.applicant",
+      "firstName": "Ana",
+      "lastName": "Demo",
+      "email": "ana@example.invalid",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "dev-only",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "applicant"
+      ]
+    },
+    {
+      "username": "bruno.applicant",
+      "firstName": "Bruno",
+      "lastName": "Demo",
+      "email": "bruno@example.invalid",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "dev-only",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "applicant"
+      ]
+    },
+    {
+      "username": "tina.technician",
+      "firstName": "Tina",
+      "lastName": "Demo",
+      "email": "tina@example.invalid",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "dev-only",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "mop-technician"
+      ]
+    },
+    {
+      "username": "dina.director",
+      "firstName": "Dina",
+      "lastName": "Demo",
+      "email": "dina@example.invalid",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "dev-only",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "director-general"
+      ]
+    },
+    {
+      "username": "hana.head",
+      "firstName": "Hana",
+      "lastName": "Demo",
+      "email": "hana@example.invalid",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "dev-only",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "head-of-service"
+      ]
+    },
+    {
+      "username": "lena.legal",
+      "firstName": "Lena",
+      "lastName": "Demo",
+      "email": "lena@example.invalid",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "dev-only",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "legal-admin"
+      ]
+    },
+    {
+      "username": "anla.officer",
+      "firstName": "Anita",
+      "lastName": "Demo",
+      "email": "anla@example.invalid",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "dev-only",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "body-anla"
+      ]
+    },
+    {
+      "username": "fire.officer",
+      "firstName": "Fabio",
+      "lastName": "Demo",
+      "email": "fire@example.invalid",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "dev-only",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "body-fire"
+      ]
+    },
+    {
+      "username": "service-account-elisensa-admin-api",
+      "enabled": true,
+      "serviceAccountClientId": "elisensa-admin-api",
+      "clientRoles": {
+        "realm-management": [
+          "view-users",
+          "query-users",
+          "manage-users",
+          "view-realm"
+        ]
+      }
+    },
+    {
+      "username": "sam.admin",
+      "firstName": "Sam",
+      "lastName": "Demo",
+      "email": "sam@example.invalid",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "dev-only",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "system-admin"
+      ]
+    }
+  ],
+  "components": {
+    "org.keycloak.userprofile.UserProfileProvider": [
+      {
+        "providerId": "declarative-user-profile",
+        "subComponents": {},
+        "config": {
+          "kc.user.profile.config": [
+            "{\"attributes\": [{\"name\": \"username\", \"displayName\": \"${username}\", \"validations\": {\"length\": {\"min\": 3, \"max\": 255}, \"username-prohibited-characters\": {}, \"up-username-not-idn-homograph\": {}}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}, \"multivalued\": false}, {\"name\": \"email\", \"displayName\": \"${email}\", \"validations\": {\"email\": {}, \"length\": {\"max\": 255}}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}, \"multivalued\": false}, {\"name\": \"firstName\", \"displayName\": \"${firstName}\", \"validations\": {\"length\": {\"max\": 255}, \"person-name-prohibited-characters\": {}}, \"required\": {\"roles\": [\"user\"]}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}, \"multivalued\": false}, {\"name\": \"lastName\", \"displayName\": \"${lastName}\", \"validations\": {\"length\": {\"max\": 255}, \"person-name-prohibited-characters\": {}}, \"required\": {\"roles\": [\"user\"]}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}, \"multivalued\": false}], \"groups\": [{\"name\": \"user-metadata\", \"displayHeader\": \"User metadata\", \"displayDescription\": \"Attributes, which refer to user metadata\"}]}"
+          ]
+        }
+      }
+    ]
+  }
+}

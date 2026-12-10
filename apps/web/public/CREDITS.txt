@@ -1,0 +1,13 @@
+Images used by the e-Lisensa web app
+
+hero-dili.webp, hero-dili-960.webp
+  "Dili municipality" (Dili, with Atauro in the background), October 2023
+  Author: Diamantino Soares
+  Source: https://commons.wikimedia.org/wiki/File:Dili_municipality.jpg
+  Licence: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+           https://creativecommons.org/licenses/by-sa/4.0/
+  Changes: cropped (sky removed), resized, re-encoded as WebP; shown under a navy overlay.
+  These adapted images are shared under the same licence (CC BY-SA 4.0).
+
+logo.png, favicon.png, icon-192.png, icon-512.png
+  G-KAKAROTO mark, supplied by the project owner.
