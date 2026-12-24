@@ -16,7 +16,6 @@ CapRover project **e-lisensa**. `<root>` is the root domain of the CapRover serv
 ```powershell
 cd services/api; mvn -DskipTests package; cd ../../apps/web; npm run build; cd ../..
 $env:CAPROVER_URL='https://captain.<root>'; $env:CAPROVER_ROOT_DOMAIN='<root>'
-$env:CAPROVER_URL='https://captain.<root>'; $env:CAPROVER_ROOT_DOMAIN='<root>'
 $env:CAPROVER_PASSWORD='...'; python infra/caprover/deploy.py            # everything
 python infra/caprover/deploy.py api web                                   # only the code
 python infra/caprover/deploy.py project                                   # only project + descriptions
