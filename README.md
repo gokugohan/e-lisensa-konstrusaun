@@ -10,9 +10,10 @@ The system follows **Decree-Law 9/2022** (*Regime Jurídico da Edificação e Ur
 
 **Demo:** https://elisensa.apps.g-kakaroto.com
 
-> **This is a demonstration, not MOP's official service.** The data is made up, every official document is marked
-> SPECIMEN and carries no coat of arms or ministry logo, and fees are illustrative until MOP approves them. Several
-> legal questions are still open with MOP (see [Status](#status)).
+> **This is a personal project, not an official service.** It has no agreement with MOP or any other part of the
+> government, and none of them asked for it or approved it. "MOP" in this document means the role the law gives the
+> ministry. The data is made up, every official document is marked SPECIMEN and carries no coat of arms or ministry
+> logo, and the fees are examples. Several legal questions are open (see [Status](#status)).
 
 ![e-Lisensa public landing page](docs/images/landing.png)
 
@@ -224,9 +225,9 @@ production are in [`infra/caprover/README.md`](infra/caprover/README.md).
 Working end to end on the demo server: licensing from eligibility to use licence, enforcement, external bodies,
 offline site visits, administration and the public pages.
 
-Still open before it could serve the public:
+Still open before anyone could use it as a real service:
 
-- **MOP's answers** to the legal questions (17 points), the approved fees and simplified-regime rules, and the
+- **An agreement with MOP**, and its answers to the legal questions (17 points), the approved fees and simplified-regime rules, and the
   authorised templates and signature for official documents.
 - **Production hosting:** backups, monitoring, secrets, tests on every deploy.
 - **Security:** dependency scanning for Java, an independent penetration test, and two-factor login for
