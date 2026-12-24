@@ -34,6 +34,7 @@ The system follows **Decree-Law 9/2022** (*Regime Jurídico da Edificação e Ur
 - [Deployment](#deployment)
 - [Documentation](#documentation)
 - [Status](#status)
+- [License](#license)
 
 ## Who uses it
 
@@ -231,3 +232,14 @@ Still open before it could serve the public:
 - **Security:** dependency scanning for Java, an independent penetration test, and two-factor login for
   privileged roles if MOP agrees.
 - **Language:** native review of the newest Tetum texts.
+
+## License
+
+Copyright © 2026 Helder Chebre
+
+The code of e-Lisensa is free software under the [GNU Affero General Public License, version 3](LICENSE) (AGPL-3.0-only). You may use, study, change and share it. If you share a changed version, or let others use one over a network, you must give them its source code under the same license. There is no warranty.
+
+Not covered by this license:
+
+- the G-KAKAROTO logo and the icons made from it (`logo.png`, `favicon.png`, `icon-192.png` and `icon-512.png` in `apps/web/public`): all rights reserved
+- the photo of Dili (`hero-dili.webp`, `hero-dili-960.webp`, and where it appears in screenshots and preview images): by Diamantino Soares, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), see [CREDITS.txt](apps/web/public/CREDITS.txt)
