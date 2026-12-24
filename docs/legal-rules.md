@@ -75,7 +75,6 @@ Stop order â†’ head of service confirms within 7 days or it lapses (art. 5(3)) â
 businesses may stay in use up to 5 years. Cessation of use effective 10 days after notice.
 
 ## Open questions for MOP (the system does not assume an answer)
-Sent as a Portuguese document with options and an answer column (19 Nov 2026). Record MOP's answers here and in an ADR.
 Questions 1, 2, 3, 4, 5, 6, 7, 10, 11, 12, 13, 15 and 17 are legal settings (ADR 0016): MOP's answer is applied by the legal administrator on the Legal settings screen, citing the answer as the reason.
 - Art. 15: what happens when a body is silent after 30 working days? Today it is only flagged overdue.
 - Art. 13(4)/15: must all opinions be in before the preliminary decision, and does an unfavourable opinion bind MOP? Today neither blocks the decision; every opinion and its reasons are recorded.
