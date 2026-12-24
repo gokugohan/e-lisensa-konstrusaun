@@ -1365,7 +1365,7 @@
   "disc.data.title": "Your data",
   "disc.data.body": "The system collects only the data an application needs. The public check shows initials only, no names appear in links or logs, and every document is virus-checked.",
   "disc.contact": "Questions?",
-  "disc.draft": "Draft text, for review by MOP's lawyers.",
+  "disc.draft": "Draft text. Not reviewed by a lawyer.",
   "notice.label": "Notice about cookies and information",
   "notice.cookiesTitle": "Essential cookies only.",
   "notice.cookies": "This site uses only the cookies needed to log in and stay secure, and remembers your language and theme. No tracking, no advertising.",

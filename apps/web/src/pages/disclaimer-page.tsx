@@ -7,7 +7,7 @@ import { useBranding } from '@/lib/branding'
 
 /**
  * The public disclaimer (ADR 0032): what on this site is informative and what is binding. The legal wording is a
- * draft for MOP's lawyers to approve; it must exist in Tetum, Portuguese and English (rule 3).
+ * draft that no lawyer has reviewed; it must exist in Tetum, Portuguese and English (rule 3).
  */
 const SECTIONS = [
   { key: 'test', icon: FlaskConical },
