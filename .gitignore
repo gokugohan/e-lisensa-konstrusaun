@@ -16,3 +16,9 @@ infra/caprover/secrets.env
 # Test output
 test-results/
 playwright-report/
+
+# Python cache
+__pycache__/
+
+# Working files of the project owner
+claude-skills/
